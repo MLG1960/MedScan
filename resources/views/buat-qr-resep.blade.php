@@ -169,10 +169,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    window.NO_RM = {{ json_encode($no_rm) }};
+    window.NO_RM = {!! json_encode($no_rm) !!};
 </script>
 <script>
-    // Inject CSRF token into fetch requests without modifying app.js
     const _origFetch = window.fetch;
     window.fetch = function(input, init) {
         init = init || {};

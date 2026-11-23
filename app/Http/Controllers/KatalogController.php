@@ -15,7 +15,6 @@ class KatalogController extends Controller
         $pengguna = $request->attributes->get('pengguna') ?: \App\Models\Dokter::find(session('dokter_id'));
         $adalahAdmin = $pengguna->role === 'admin';
 
-        // POST handling
         if ($request->isMethod('post')) {
             if ($request->has('tambah_obat')) {
                 $nama = trim($request->input('nama'));
@@ -43,7 +42,6 @@ class KatalogController extends Controller
                     return redirect()->route('katalog-obat');
                 }
 
-                // keep error in session flash
                 return redirect()->route('katalog-obat')->with('upload_error', $uploadError);
             }
 
@@ -84,12 +82,12 @@ class KatalogController extends Controller
 
     protected function simpanFoto(Request $request, string $nama, string &$uploadError): string
     {
-        if (!$request->hasFile('foto')) {
+        $file = $request->file('foto');
+        if ($file === null) {
             return '';
         }
-        $file = $request->file('foto');
         if ($file->getError() === UPLOAD_ERR_INI_SIZE || $file->getError() === UPLOAD_ERR_FORM_SIZE) {
-            $uploadError = 'Ukuran foto terlalu besar. Batas upload saat ini diatur di php.ini (upload_max_filesize).';
+            $uploadError = 'Ukuran foto terlalu besar. Batas upload saat ini diatur menjadi 3Mb';
             return '';
         }
         if ($file->getError() !== UPLOAD_ERR_OK) {
@@ -126,10 +124,10 @@ class KatalogController extends Controller
             $cara_penyimpanan = trim($request->input('cara_penyimpanan'));
             $foto = $obat->foto_kemasan;
 
-            if ($request->hasFile('foto')) {
-                $file = $request->file('foto');
+            $file = $request->file('foto');
+            if ($file !== null) {
                 if ($file->getError() === UPLOAD_ERR_INI_SIZE || $file->getError() === UPLOAD_ERR_FORM_SIZE) {
-                    $uploadError = 'Ukuran foto terlalu besar. Batas upload saat ini diatur di php.ini (upload_max_filesize).';
+                    $uploadError = 'Ukuran foto terlalu besar. Batas upload saat ini diatur menjadi 3Mb';
                 } elseif ($file->getError() !== UPLOAD_ERR_OK) {
                     $uploadError = 'Foto gagal diupload, silakan coba lagi.';
                 } else {
@@ -155,7 +153,6 @@ class KatalogController extends Controller
             }
         }
 
-        // refresh obat from db? if error, keep updated? Native keeps $obat original except on error? It sets $foto only. We'll keep original obat for form except uploadError. Actually native on upload error doesn't update fields? It sets $uploadError and skips update; view uses $obat original. Good.
         return view('edit-obat', compact('pengguna', 'obat', 'bentukSediaanOptions', 'uploadError'));
     }
 }
