@@ -8,6 +8,8 @@ use App\Models\Obat;
 use App\Models\Resep;
 use App\Models\ResepObat;
 use Illuminate\Support\Facades\DB;
+use App\Services\RiwayatExporter;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ResepController extends Controller
 {
@@ -169,6 +171,100 @@ class ResepController extends Controller
             }
         }
 
-        return view('riwayat-resep', compact('pengguna', 'adalahAdmin', 'resepList', 'obatPerResep', 'isExpired', 'dataQr'));
+        $dokterList = $adalahAdmin
+            ? Dokter::where('role', 'dokter')->orderBy('nama')->get(['id', 'nama'])
+            : collect();
+
+        return view('riwayat-resep', compact('pengguna', 'adalahAdmin', 'resepList', 'obatPerResep', 'isExpired', 'dataQr', 'dokterList'));
+    }
+
+    public function export(Request $request)
+    {
+        $dari = (string) $request->query('dari', '');
+        $sampai = (string) $request->query('sampai', '');
+        $dokterId = ctype_digit((string) $request->query('dokter', '')) ? (int) $request->query('dokter') : null;
+
+        $tanggalValid = fn($tanggal) => $tanggal === ''
+            || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) && strtotime($tanggal) !== false);
+        if (!$tanggalValid($dari) || !$tanggalValid($sampai) || ($dari !== '' && $sampai !== '' && $dari > $sampai)) {
+            return redirect()->route('riwayat-resep')
+                ->with('error_ekspor', 'Rentang tanggal tidak valid. Tanggal awal harus sebelum atau sama dengan tanggal akhir.');
+        }
+
+        $query = Resep::select('resep.*', 'dokter.nama as nama_dokter')
+            ->join('dokter', 'dokter.id', '=', 'resep.dokter_id');
+        if ($dari !== '') {
+            $query->where('resep.tanggal_dibuat', '>=', $dari . ' 00:00:00');
+        }
+        if ($sampai !== '') {
+            $query->where('resep.tanggal_dibuat', '<=', $sampai . ' 23:59:59');
+        }
+        if ($dokterId !== null) {
+            $query->where('resep.dokter_id', $dokterId);
+        }
+        $resepList = $query->orderBy('resep.tanggal_dibuat', 'asc')->get();
+
+        if ($resepList->isEmpty()) {
+            return redirect()->route('riwayat-resep')
+                ->with('error_ekspor', 'Tidak ada resep pada periode dan dokter yang dipilih.');
+        }
+
+        $obatPerResep = [];
+        foreach ($resepList->pluck('id')->chunk(1000) as $ids) {
+            $rows = DB::table('resep_obat as ro')
+                ->join('obat as o', 'o.id', '=', 'ro.obat_id')
+                ->whereIn('ro.resep_id', $ids->all())
+                ->orderBy('o.nama')
+                ->get(['ro.resep_id', 'o.nama', 'ro.aturan_pakai']);
+            foreach ($rows as $row) {
+                $obatPerResep[$row->resep_id][] = ['nama' => $row->nama, 'aturan' => $row->aturan_pakai];
+            }
+        }
+
+        $hariIni = strtotime(date('Y-m-d'));
+        $baris = $resepList->map(fn($r) => [
+            'no_rm' => $r->no_rm,
+            'nama_pasien' => $r->nama_pasien,
+            'umur' => $r->umur,
+            'jenis_kelamin' => $r->jenis_kelamin,
+            'diagnosis' => $r->diagnosis,
+            'nama_dokter' => $r->nama_dokter,
+            'tanggal_dibuat' => date('d-m-Y H:i', strtotime($r->tanggal_dibuat)),
+            'berlaku_sampai' => date('d-m-Y', strtotime($r->berlaku_sampai)),
+            'status' => strtotime($r->berlaku_sampai) < $hariIni ? 'Kedaluwarsa' : 'Aktif',
+            'obat' => $obatPerResep[$r->id] ?? [],
+        ])->all();
+
+        $info = [
+            'periode' => $this->periodeLaporan($dari, $sampai),
+            'dokter' => $dokterId !== null ? (Dokter::find($dokterId)->nama ?? 'SEMUA DOKTER') : 'SEMUA DOKTER',
+            'puskesmas' => 'HARAPAN BARU',
+            'dicetak' => date('d-m-Y H:i'),
+        ];
+
+        $spreadsheet = (new RiwayatExporter())->buat($baris, $info);
+
+        return response()->streamDownload(
+            function () use ($spreadsheet) {
+                (new Xlsx($spreadsheet))->save('php://output');
+            },
+            'laporan-riwayat-resep-' . date('Ymd-His') . '.xlsx',
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        );
+    }
+
+    private function periodeLaporan(string $dari, string $sampai): string
+    {
+        $format = fn($tanggal) => date('d-m-Y', strtotime($tanggal));
+        if ($dari !== '' && $sampai !== '') {
+            return $format($dari) . ' s/d ' . $format($sampai);
+        }
+        if ($dari !== '') {
+            return 'mulai ' . $format($dari);
+        }
+        if ($sampai !== '') {
+            return 'sampai ' . $format($sampai);
+        }
+        return 'Semua tanggal';
     }
 }

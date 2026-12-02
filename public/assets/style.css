@@ -791,3 +791,7 @@ table.obat-table tr:last-child td { border-bottom: none; }
 }
 .password-toggle:hover { color: var(--teal-dark); }
 .password-toggle svg { width: 20px; height: 20px; }
+
+.ekspor-card { margin-bottom: 16px; }
+.ekspor-form { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.ekspor-form .field { margin-bottom: 0; min-width: 170px; }

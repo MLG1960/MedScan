@@ -19,6 +19,35 @@
         </div>
     </div>
 
+    @if(session('error_ekspor'))
+        <div class="alert-error">{{ session('error_ekspor') }}</div>
+    @endif
+
+    @if($adalahAdmin)
+        <div class="card ekspor-card">
+            <form method="GET" action="{{ route('riwayat-resep.ekspor') }}" class="ekspor-form">
+                <div class="field">
+                    <label for="ekspor-dari">Dari tanggal</label>
+                    <input type="date" name="dari" id="ekspor-dari">
+                </div>
+                <div class="field">
+                    <label for="ekspor-sampai">Sampai tanggal</label>
+                    <input type="date" name="sampai" id="ekspor-sampai">
+                </div>
+                <div class="field">
+                    <label for="ekspor-dokter">Dokter</label>
+                    <select name="dokter" id="ekspor-dokter">
+                        <option value="">Semua dokter</option>
+                        @foreach($dokterList as $d)
+                            <option value="{{ $d->id }}">{{ $d->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Ekspor ke Excel</button>
+            </form>
+        </div>
+    @endif
+
     <div class="card">
         <input type="text" class="search-box" id="search-riwayat" placeholder="{{ $adalahAdmin ? 'Cari nama pasien, diagnosis, atau dokter...' : 'Cari nama pasien atau diagnosis...' }}">
 

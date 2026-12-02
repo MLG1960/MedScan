@@ -36,6 +36,7 @@ Route::middleware('medscan.auth')->group(function () {
         Route::match(['get', 'post'], '/edit-obat', [KatalogController::class, 'edit'])->name('edit-obat');
         Route::match(['get', 'post'], '/kelola-dokter', [DokterController::class, 'index'])->name('kelola-dokter');
         Route::match(['get', 'post'], '/edit-dokter', [DokterController::class, 'edit'])->name('edit-dokter');
+        Route::get('/riwayat-resep/ekspor', [ResepController::class, 'export'])->name('riwayat-resep.ekspor');
     });
 
     Route::middleware('medscan.auth:dokter')->group(function () {
