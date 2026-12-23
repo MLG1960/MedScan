@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class ImporController extends Controller
 {
-    const BATAS_UKURAN_FILE = 5 * 1024 * 1024;
+    const BATAS_UKURAN_FILE = 30 * 1024 * 1024;
 
     public function index(Request $request)
     {
@@ -33,13 +33,18 @@ class ImporController extends Controller
                         $error = $err;
                     } else {
                         try {
-                            $semuaBaris = $this->bacaFileExcel($file->getRealPath());
+                            \Illuminate\Support\Facades\File::deleteDirectory(folderImpor());
+                            $sheet = $this->bacaFileExcel($file->getRealPath());
+                            $semuaBaris = $sheet->toArray(null, false, true, false);
                             [$peta, $kolomHilang] = petakanKolom($semuaBaris[0] ?? []);
 
                             if ($kolomHilang !== []) {
                                 $error = 'Kolom berikut tidak ditemukan di baris pertama file: ' . implode(', ', $kolomHilang) . '.';
                             } else {
-                                $hasil = analisisBaris($semuaBaris, $peta, $this->muatObatDatabase());
+                                $judul = array_map(fn($isi) => mb_strtolower(rapikanTeks((string)$isi)), $semuaBaris[0]);
+                                $kolomGambar = array_search('gambar obat', $judul, true);
+                                $gambar = $kolomGambar === false ? [] : ambilGambar($sheet, $kolomGambar);
+                                $hasil = analisisBaris($semuaBaris, $peta, $this->muatObatDatabase(), $gambar);
                                 $totalBaris = count($hasil['baru']) + count($hasil['beda']) + $hasil['jumlah_sama'] + count($hasil['error']);
 
                                 if ($totalBaris === 0) {
@@ -59,6 +64,7 @@ class ImporController extends Controller
 
             if ($request->has('batal')) {
                 session()->forget('impor_obat');
+                \Illuminate\Support\Facades\File::deleteDirectory(folderImpor());
                 return redirect()->route('impor-obat');
             }
 
@@ -74,12 +80,12 @@ class ImporController extends Controller
                     try {
                         $stmtTambah = DB::connection()->getPdo()->prepare("
                             INSERT INTO obat (nama, bentuk_sediaan, kategori, indikasi, kontraindikasi, efek_samping, cara_penyimpanan, foto_kemasan)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, '')
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                         ");
                         foreach ($pratinjau['baru'] as $d) {
                             $stmtTambah->execute([
                                 $d['nama'], $d['bentuk_sediaan'], $d['kategori'], $d['indikasi'],
-                                $d['kontraindikasi'], $d['efek_samping'], $d['cara_penyimpanan'],
+                                $d['kontraindikasi'], $d['efek_samping'], $d['cara_penyimpanan'], pasangFoto($d['foto'], $d['nama']),
                             ]);
                         }
 
@@ -95,6 +101,9 @@ class ImporController extends Controller
                                     $d['nama'], $d['bentuk_sediaan'], $d['kategori'], $d['indikasi'],
                                     $d['kontraindikasi'], $d['efek_samping'], $d['cara_penyimpanan'], $item['id'],
                                 ]);
+                                if ($d['foto'] !== '') {
+                                    Obat::where('id', $item['id'])->update(['foto_kemasan' => pasangFoto($d['foto'], $d['nama'])]);
+                                }
                                 $jumlahDiperbarui++;
                             }
                         }
@@ -103,6 +112,7 @@ class ImporController extends Controller
 
                         session(['pesan_impor' => 'Impor selesai: ' . count($pratinjau['baru']) . ' obat baru ditambahkan, ' . $jumlahDiperbarui . ' obat diperbarui.']);
                         session()->forget('impor_obat');
+                        \Illuminate\Support\Facades\File::deleteDirectory(folderImpor());
                         return redirect()->route('katalog-obat');
                     } catch (\Throwable $e) {
                         DB::rollBack();
@@ -117,16 +127,15 @@ class ImporController extends Controller
         return view('impor-obat', compact('pengguna', 'error', 'pratinjau', 'libraryTerpasang'));
     }
 
-    protected function bacaFileExcel(string $lokasi): array
+    protected function bacaFileExcel(string $lokasi): \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet
     {
         $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
-        $reader->setReadDataOnly(true);
-        return $reader->load($lokasi)->getSheet(0)->toArray(null, false, true, false);
+        return $reader->load($lokasi)->getSheet(0);
     }
 
     protected function muatObatDatabase(): array
     {
-        $hasil = Obat::select('id', 'nama', 'bentuk_sediaan', 'kategori', 'indikasi', 'kontraindikasi', 'efek_samping', 'cara_penyimpanan')->get();
+        $hasil = Obat::select('id', 'nama', 'bentuk_sediaan', 'kategori', 'indikasi', 'kontraindikasi', 'efek_samping', 'cara_penyimpanan', 'foto_kemasan')->get();
         $obatDatabase = [];
         foreach ($hasil as $obat) {
             $obatDatabase[kunciNama($obat->nama)] ??= $obat->toArray();
@@ -146,7 +155,7 @@ class ImporController extends Controller
             return 'File harus berformat .xlsx.';
         }
         if ($file->getSize() > self::BATAS_UKURAN_FILE) {
-            return 'Ukuran file maksimal 5 MB.';
+            return 'Ukuran file maksimal 30 MB.';
         }
         return '';
     }

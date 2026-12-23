@@ -103,7 +103,7 @@ function bandingkanDenganDatabase(array $data, array $obatLama): array
     return $kolomBeda;
 }
 
-function analisisBaris(array $semuaBaris, array $peta, array $obatDatabase): array
+function analisisBaris(array $semuaBaris, array $peta, array $obatDatabase, array $gambar = []): array
 {
     $hasil = ["baru" => [], "beda" => [], "jumlah_sama" => 0, "error" => []];
     $sudahAdaDiFile = [];
@@ -132,6 +132,8 @@ function analisisBaris(array $semuaBaris, array $peta, array $obatDatabase): arr
         $sudahAdaDiFile[$kunci] = $nomorBaris;
         $data["bentuk_sediaan"] = bentukResmi($data["bentuk_sediaan"]);
 
+        $data["foto"] = $gambar[$nomorBaris] ?? "";
+
         if (!isset($obatDatabase[$kunci])) {
             $hasil["baru"][] = $data;
             continue;
@@ -139,6 +141,9 @@ function analisisBaris(array $semuaBaris, array $peta, array $obatDatabase): arr
 
         $obatLama = $obatDatabase[$kunci];
         $kolomBeda = bandingkanDenganDatabase($data, $obatLama);
+        if ($data["foto"] !== "" && !fotoSama($data["foto"], $obatLama["foto_kemasan"])) {
+            $kolomBeda[] = "foto";
+        }
         if ($kolomBeda === []) {
             $hasil["jumlah_sama"]++;
         } else {
@@ -147,4 +152,49 @@ function analisisBaris(array $semuaBaris, array $peta, array $obatDatabase): arr
     }
 
     return $hasil;
+}
+
+function folderImpor(): string
+{
+    return storage_path("app/impor_foto/" . session()->getId());
+}
+
+function fotoSama(string $baru, ?string $lama): bool
+{
+    $lokasiLama = public_path("foto obat/" . $lama);
+    return is_file($lokasiLama) && md5_file($lokasiLama) === md5_file(folderImpor() . "/" . $baru);
+}
+
+function ambilGambar($sheet, int $indeksKolom): array
+{
+    $jenis = [IMAGETYPE_JPEG => "jpg", IMAGETYPE_PNG => "png", IMAGETYPE_WEBP => "webp"];
+    $gambar = [];
+    foreach ($sheet->getDrawingCollection() as $drawing) {
+        [$kolom, $baris] = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::coordinateFromString($drawing->getCoordinates());
+        if (\PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($kolom) - 1 !== $indeksKolom) {
+            continue;
+        }
+        $isi = @file_get_contents($drawing->getPath());
+        $info = $isi === false ? false : @getimagesizefromstring($isi);
+        if ($info === false || !isset($jenis[$info[2]]) || strlen($isi) > 3 * 1024 * 1024) {
+            continue;
+        }
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(folderImpor());
+        $nama = $baris . "." . $jenis[$info[2]];
+        file_put_contents(folderImpor() . "/" . $nama, $isi);
+        $gambar[(int)$baris] = $nama;
+    }
+    return $gambar;
+}
+
+function pasangFoto(string $sementara, string $namaObat): string
+{
+    if ($sementara === "") {
+        return "";
+    }
+    $dasar = str_replace(["/", "\\", ":", "*", "?", "\"", "<", ">", "|"], "-", $namaObat);
+    $nama = $dasar . "." . pathinfo($sementara, PATHINFO_EXTENSION);
+    \Illuminate\Support\Facades\File::ensureDirectoryExists(public_path("foto obat"));
+    copy(folderImpor() . "/" . $sementara, public_path("foto obat/" . $nama));
+    return $nama;
 }

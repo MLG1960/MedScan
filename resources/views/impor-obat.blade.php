@@ -30,14 +30,14 @@
             <p class="page-subtitle">
                 Gunakan file berformat .xlsx dengan data di sheet pertama dan judul kolom di baris pertama
                 (Nama Obat, Bentuk Sediaan, Kategori/Kegunaan, Indikasi, Kontraindikasi, Efek Samping, Cara Penyimpanan).
-                Kolom lain akan diabaikan. Foto obat ditambahkan terpisah lewat tombol Edit.
+                Kolom Gambar Obat boleh diisi: sisipkan gambar di dalam baris obatnya (JPG, PNG, atau WEBP). Kolom lain akan diabaikan.
             </p>
             <p><a href="{{ asset('assets/template-data-obat.xlsx') }}" download>Unduh template Excel</a></p>
 
             <form method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="field">
-                    <label for="file_excel">File Excel (.xlsx, maksimal 5 MB)</label>
+                    <label for="file_excel">File Excel (.xlsx, maksimal 30 MB)</label>
                     <input type="file" name="file_excel" id="file_excel" accept=".xlsx" required>
                 </div>
                 <button type="submit" name="unggah" value="1" class="btn btn-primary">Unggah dan Periksa</button>
@@ -87,7 +87,7 @@
                         @foreach($pratinjau['beda'] as $item)
                             <tr>
                                 <td>{{ $item['data']['nama'] }}</td>
-                                <td>{{ implode(', ', array_map(fn($f) => LABEL_KOLOM[$f], $item['kolom'])) }}</td>
+                                <td>{{ implode(', ', array_map(fn($f) => LABEL_KOLOM[$f] ?? 'Gambar Obat', $item['kolom'])) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -115,7 +115,7 @@
                     </div>
                     <p class="page-subtitle">
                         Memperbarui akan mengubah teks obat yang juga tampil di halaman pasien, termasuk untuk QR yang sudah beredar.
-                        Foto obat tidak ikut berubah.
+                        Foto obat hanya berubah jika baris di file berisi gambar.
                     </p>
                 @endif
 

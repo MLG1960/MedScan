@@ -139,7 +139,7 @@
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-tambah').classList.remove('open')">Batal</button>
-                <button type="submit" name="tambah_dokter" value="1" class="btn btn-primary">Simpan Dokter</button>
+                <button type="submit" name="tambah_dokter" value="1" class="btn btn-primary">Simpan Akun</button>
             </div>
         </form>
     </div>

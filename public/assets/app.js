@@ -36,16 +36,6 @@
         selectedList.innerHTML = "";
         selectedCount.textContent = selected.size + " Obat Terpilih";
 
-        const nik = document.getElementById("nik").value.trim();
-        const bpjs = document.getElementById("no_bpjs").value.trim();
-        if (!/^\d{16}$/.test(nik)) {
-            formError.textContent = "NIK harus 16 digit angka.";
-            return;
-        }
-        if (bpjs && !/^\d{13}$/.test(bpjs)) {
-            formError.textContent = "No. BPJS harus 13 digit angka.";
-            return;
-        }
         if (selected.size === 0) {
             selectedEmpty.style.display = "block";
             selectedList.appendChild(selectedEmpty);
@@ -115,6 +105,16 @@
 
         if (!namaPasien || !umur || !jk || !diagnosis) {
             formError.textContent = "Lengkapi dulu data pasien pada bagian 1.";
+            return;
+        }
+        const nik = document.getElementById("nik").value.trim();
+        const bpjs = document.getElementById("no_bpjs").value.trim();
+        if (!/^\d{16}$/.test(nik)) {
+            formError.textContent = "NIK harus 16 digit angka.";
+            return;
+        }
+        if (bpjs && !/^\d{13}$/.test(bpjs)) {
+            formError.textContent = "No. BPJS harus 13 digit angka.";
             return;
         }
         if (selected.size === 0) {
