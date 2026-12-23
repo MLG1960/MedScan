@@ -32,6 +32,7 @@ class DokterController extends Controller
                     $input[$kolom] = trim($request->input($kolom, ''));
                 }
                 $password = $request->input('password', '');
+                $role = $request->input('role') === 'apoteker' ? 'apoteker' : 'dokter';
 
                 if (in_array('', $input, true)) {
                     $error = 'Semua data dokter wajib diisi.';
@@ -46,7 +47,7 @@ class DokterController extends Controller
                             'password' => $hash,
                             'sip' => $input['sip'],
                             'unit_pelayanan' => $input['unit_pelayanan'],
-                            'role' => 'dokter',
+                            'role' => $role,
                             'wajib_ganti_password' => 1,
                             'aktif' => 1,
                         ]);
@@ -63,7 +64,7 @@ class DokterController extends Controller
             if ($request->has('reset_password')) {
                 $idDokter = (int) $request->input('dokter_id', 0);
                 $passwordSementara = $request->input('password_sementara', '');
-                $dokterTarget = Dokter::where('id', $idDokter)->where('role', 'dokter')->first();
+                $dokterTarget = Dokter::where('id', $idDokter)->whereIn('role', ['dokter', 'apoteker'])->first();
 
                 if (!$dokterTarget) {
                     $error = 'Dokter tidak ditemukan.';
@@ -83,7 +84,7 @@ class DokterController extends Controller
             if ($request->has('ubah_status')) {
                 $idDokter = (int) $request->input('dokter_id', 0);
                 $aktifBaru = ((int) $request->input('aktif_baru', 1) === 1) ? 1 : 0;
-                $dokterTarget = Dokter::where('id', $idDokter)->where('role', 'dokter')->first();
+                $dokterTarget = Dokter::where('id', $idDokter)->whereIn('role', ['dokter', 'apoteker'])->first();
                 if ($dokterTarget) {
                     $dokterTarget->aktif = $aktifBaru;
                     $dokterTarget->save();
@@ -97,17 +98,16 @@ class DokterController extends Controller
                 if ($jumlahResepDokter > 0) {
                     $error = 'Dokter yang sudah pernah membuat resep tidak dapat dihapus. Gunakan Nonaktifkan.';
                 } else {
-                    Dokter::where('id', $idDokter)->where('role', 'dokter')->delete();
+                    Dokter::where('id', $idDokter)->whereIn('role', ['dokter', 'apoteker'])->delete();
                     return redirect()->route('kelola-dokter', ['status' => 'dihapus']);
                 }
             }
         }
 
-        $dokterList = Dokter::where('role', 'dokter')
+        $dokterList = Dokter::whereIn('role', ['dokter', 'apoteker'])
             ->orderBy('nama', 'asc')
             ->get();
 
-        // Add jumlah_resep manually
         foreach ($dokterList as $d) {
             $d->jumlah_resep = \App\Models\Resep::where('dokter_id', $d->id)->count();
         }
@@ -119,9 +119,8 @@ class DokterController extends Controller
     {
         $pengguna = $request->attributes->get('pengguna') ?: Dokter::find(session('dokter_id'));
         $id = (int) $request->input('id', $request->query('id', 0));
-        $roleDokter = 'dokter';
 
-        $dokter = Dokter::where('id', $id)->where('role', $roleDokter)->first();
+        $dokter = Dokter::where('id', $id)->whereIn('role', ['dokter', 'apoteker'])->first();
         if (!$dokter) {
             return redirect()->route('kelola-dokter');
         }

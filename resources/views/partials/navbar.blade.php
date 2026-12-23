@@ -1,18 +1,24 @@
 @php
-    $adalahAdmin = $pengguna->role === 'admin';
-    $tabs = $adalahAdmin
-        ? [
+    $tabs = match ($pengguna->role) {
+        'admin' => [
+            'dokter' => [url('/kelola-dokter'), 'Kelola Akun'],
+        ],
+        'apoteker' => [
             'riwayat' => [url('/riwayat-resep'), 'Riwayat Resep'],
             'katalog' => [url('/katalog-obat'), 'Katalog Obat'],
-            'dokter' => [url('/kelola-dokter'), 'Kelola Dokter'],
-        ]
-        : [
+        ],
+        default => [
             'buat' => [url('/buat-qr-resep'), 'Buat QR Resep'],
             'riwayat' => [url('/riwayat-resep'), 'Riwayat Resep'],
             'katalog' => [url('/katalog-obat'), 'Katalog Obat'],
-        ];
-    $keterangan = $adalahAdmin ? 'Admin' : 'SIP: ' . $pengguna->sip;
-    $avatar = $adalahAdmin ? '🛠️' : '👩‍⚕️';
+        ],
+    };
+    $keterangan = match ($pengguna->role) {
+        'admin' => 'Admin',
+        'apoteker' => 'Apoteker',
+        default => 'SIP: ' . $pengguna->sip,
+    };
+    $avatar = ['admin' => '🛠️', 'apoteker' => '💊'][$pengguna->role] ?? '👩‍⚕️';
 @endphp
 <nav class="navbar">
     <div class="navbar-left">

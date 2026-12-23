@@ -15,9 +15,9 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Katalog Obat</h1>
-            <p class="page-subtitle">{{ $adalahAdmin ? 'Kelola data obat yang tersedia di Puskesmas' : 'Daftar obat yang tersedia di Puskesmas' }}</p>
+            <p class="page-subtitle">{{ $adalahApoteker ? 'Kelola data obat yang tersedia di Puskesmas' : 'Daftar obat yang tersedia di Puskesmas' }}</p>
         </div>
-        @if($adalahAdmin)
+        @if($adalahApoteker)
         <div class="header-aksi">
             <a href="{{ url('/impor-obat') }}" class="btn btn-outline">Impor dari Excel</a>
             <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-tambah').classList.add('open')">
@@ -74,7 +74,7 @@
                             <div class="obat-card-kategori">{{ $o->kategori }}</div>
                             <div class="obat-card-aksi">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="tampilkanDetail({{ $o->id }})">Detail</button>
-                                @if($adalahAdmin)
+                                @if($adalahApoteker)
                                     <a href="{{ url('/edit-obat?id=' . $o->id) }}" class="btn btn-outline btn-sm">Edit</a>
                                     <form method="POST" class="inline-form" onsubmit="return confirm('Hapus obat ini?');">
                                         @csrf
@@ -92,7 +92,7 @@
     </div>
 </div>
 
-@if($adalahAdmin)
+@if($adalahApoteker)
 <div class="modal-overlay" id="modal-tambah">
     <div class="modal-box modal-box-wide">
         <h3>Tambah Obat Baru</h3>

@@ -42,6 +42,14 @@
                         <option value="Perempuan">Perempuan</option>
                     </select>
                 </div>
+                <div class="field">
+                    <label for="nik">NIK (No. KTP)</label>
+                    <input type="text" id="nik" name="nik" inputmode="numeric" maxlength="16" required>
+                </div>
+                <div class="field">
+                    <label for="no_bpjs">No. BPJS (kosongkan jika umum)</label>
+                    <input type="text" id="no_bpjs" name="no_bpjs" inputmode="numeric" maxlength="13">
+                </div>
                 <div class="field full">
                     <label for="diagnosis">Diagnosis Penyakit</label>
                     <input type="text" id="diagnosis" name="diagnosis" required>
@@ -113,6 +121,8 @@
                 <div class="info-box">
                     <h4>IDENTITAS PASIEN</h4>
                     <div class="info-row"><span>Nama:</span><span class="val" id="rk-nama"></span></div>
+                    <div class="info-row"><span>NIK:</span><span class="val" id="rk-nik"></span></div>
+                    <div class="info-row"><span>No. BPJS:</span><span class="val" id="rk-bpjs"></span></div>
                     <div class="info-row"><span>Umur:</span><span class="val" id="rk-umur"></span></div>
                     <div class="info-row"><span>Jenis Kelamin:</span><span class="val" id="rk-jk"></span></div>
                     <div class="info-row" style="display:block; margin-top:6px;">

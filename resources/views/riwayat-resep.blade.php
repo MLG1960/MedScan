@@ -15,7 +15,7 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Riwayat Resep</h1>
-            <p class="page-subtitle">{{ $adalahAdmin ? 'Daftar resep dari seluruh dokter' : 'Daftar resep yang pernah Anda buat' }}</p>
+            <p class="page-subtitle">{{ $adalahApoteker ? 'Daftar resep dari seluruh dokter' : 'Daftar resep yang pernah Anda buat' }}</p>
         </div>
     </div>
 
@@ -23,7 +23,7 @@
         <div class="alert-error">{{ session('error_ekspor') }}</div>
     @endif
 
-    @if($adalahAdmin)
+    @if($adalahApoteker)
         <div class="card ekspor-card">
             <form method="GET" action="{{ route('riwayat-resep.ekspor') }}" class="ekspor-form">
                 <div class="field">
@@ -49,7 +49,7 @@
     @endif
 
     <div class="card">
-        <input type="text" class="search-box" id="search-riwayat" placeholder="{{ $adalahAdmin ? 'Cari nama pasien, diagnosis, atau dokter...' : 'Cari nama pasien atau diagnosis...' }}">
+        <input type="text" class="search-box" id="search-riwayat" placeholder="{{ $adalahApoteker ? 'Cari nama pasien, diagnosis, atau dokter...' : 'Cari nama pasien atau diagnosis...' }}">
 
         @if(count($resepList) === 0)
             <div class="riwayat-empty">Belum ada resep yang dibuat.</div>
@@ -60,7 +60,7 @@
                         <th>No. RM</th>
                         <th>Nama Pasien</th>
                         <th>Diagnosis</th>
-                        @if($adalahAdmin)<th>Dokter</th>@endif
+                        @if($adalahApoteker)<th>Dokter</th>@endif
                         <th>Tanggal Dibuat</th>
                         <th>Status</th>
                         <th></th>
@@ -70,12 +70,12 @@
                     @foreach($resepList as $r)
                         @php $expired = $isExpired($r->berlaku_sampai); @endphp
                         <tr class="riwayat-row"
-                            data-search="{{ strtolower($r->nama_pasien . ' ' . $r->diagnosis . ($adalahAdmin ? ' ' . $r->nama_dokter : '')) }}"
+                            data-search="{{ strtolower($r->nama_pasien . ' ' . $r->diagnosis . ($adalahApoteker ? ' ' . $r->nama_dokter : '')) }}"
                             data-id="{{ $r->id }}">
                             <td>{{ $r->no_rm }}</td>
                             <td>{{ $r->nama_pasien }}</td>
                             <td>{{ $r->diagnosis }}</td>
-                            @if($adalahAdmin)<td>{{ $r->nama_dokter }}</td>@endif
+                            @if($adalahApoteker)<td>{{ $r->nama_dokter }}</td>@endif
                             <td>{{ date('d M Y', strtotime($r->tanggal_dibuat)) }}</td>
                             <td>
                                 <span class="status-badge {{ $expired ? 'expired' : 'aktif' }}">
@@ -86,7 +86,7 @@
                                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleDetail({{ $r->id }})">
                                     Lihat Detail
                                 </button>
-                                @if(!$adalahAdmin && !$expired)
+                                @if(!$adalahApoteker && !$expired)
                                     <button type="button" class="btn btn-outline btn-sm" onclick="tampilkanQr({{ $r->id }})">
                                         Lihat QR
                                     </button>
@@ -94,7 +94,7 @@
                             </td>
                         </tr>
                         <tr class="riwayat-detail-row" id="detail-{{ $r->id }}" data-id="{{ $r->id }}">
-                            <td colspan="{{ $adalahAdmin ? 7 : 6 }}">
+                            <td colspan="{{ $adalahApoteker ? 7 : 6 }}">
                                 <div class="riwayat-detail-box">
                                     @foreach(($obatPerResep[$r->id] ?? []) as $o)
                                         <div class="riwayat-detail-item">
@@ -112,7 +112,7 @@
     </div>
 </div>
 
-@if(!$adalahAdmin)
+@if(!$adalahApoteker)
 <div class="modal-overlay" id="qr-modal">
     <div class="modal-box">
         <h3>Kode QR Resep</h3>
@@ -139,7 +139,7 @@ function escapeHtml(teks) {
     return el.innerHTML;
 }
 
-@if(!$adalahAdmin)
+@if(!$adalahApoteker)
 function tampilkanQr(id) {
     const resep = dataQr[id];
 
@@ -154,6 +154,8 @@ function tampilkanQr(id) {
         <p class="print-sub">Dicetak: ${new Date().toLocaleString("id-ID")}</p>
         <table>
             <tr><th style="width:160px;">Nama Pasien</th><td>${escapeHtml(resep.nama_pasien)}</td></tr>
+            <tr><th>NIK</th><td>${escapeHtml(resep.nik)}</td></tr>
+            <tr><th>No. BPJS</th><td>${escapeHtml(resep.no_bpjs)}</td></tr>
             <tr><th>Umur</th><td>${escapeHtml(String(resep.umur))} Tahun</td></tr>
             <tr><th>Jenis Kelamin</th><td>${escapeHtml(resep.jenis_kelamin)}</td></tr>
             <tr><th>Diagnosis</th><td>${escapeHtml(resep.diagnosis)}</td></tr>

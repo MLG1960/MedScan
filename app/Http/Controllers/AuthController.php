@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         session(['dokter_id' => $dokter->id, 'dokter_nama' => $dokter->nama]);
 
-        return redirect()->route($dokter->role === 'admin' ? 'riwayat-resep' : 'buat-qr-resep');
+        return redirect()->route($dokter->halamanAwal());
     }
 
     public function logout()

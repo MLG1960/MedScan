@@ -13,7 +13,7 @@ class KatalogController extends Controller
     public function index(Request $request)
     {
         $pengguna = $request->attributes->get('pengguna') ?: \App\Models\Dokter::find(session('dokter_id'));
-        $adalahAdmin = $pengguna->role === 'admin';
+        $adalahApoteker = $pengguna->role === 'apoteker';
 
         if ($request->isMethod('post')) {
             if ($request->has('tambah_obat')) {
@@ -77,7 +77,7 @@ class KatalogController extends Controller
         }
 
         $bentukSediaanOptions = $this->bentukSediaanOptions;
-        return view('katalog-obat', compact('pengguna', 'adalahAdmin', 'obatList', 'dataObat', 'deleteError', 'uploadError', 'suksesImpor', 'bentukSediaanOptions'));
+        return view('katalog-obat', compact('pengguna', 'adalahApoteker', 'obatList', 'dataObat', 'deleteError', 'uploadError', 'suksesImpor', 'bentukSediaanOptions'));
     }
 
     protected function simpanFoto(Request $request, string $nama, string &$uploadError): string

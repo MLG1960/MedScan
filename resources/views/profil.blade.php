@@ -37,7 +37,7 @@
             </div>
             @if(!$adalahAdmin)
                 <div class="field">
-                    <label for="sip">SIP</label>
+                    <label for="sip">SIP/SIPA</label>
                     <input type="text" id="sip" value="{{ $pengguna->sip }}" disabled>
                 </div>
                 <div class="field">

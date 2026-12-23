@@ -35,7 +35,7 @@
                     <input type="text" name="nip" id="nip" value="{{ $dokter->nip }}" required>
                 </div>
                 <div class="field">
-                    <label for="sip">SIP</label>
+                    <label for="sip">SIP/SIPA</label>
                     <input type="text" name="sip" id="sip" value="{{ $dokter->sip }}" required>
                 </div>
                 <div class="field">

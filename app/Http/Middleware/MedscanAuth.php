@@ -29,7 +29,7 @@ class MedscanAuth
         }
 
         if (!empty($roles) && !in_array($user->role, $roles, true)) {
-            return redirect()->route($user->role === 'admin' ? 'riwayat-resep' : 'buat-qr-resep');
+            return redirect()->route($user->halamanAwal());
         }
 
         view()->share('pengguna', $user);

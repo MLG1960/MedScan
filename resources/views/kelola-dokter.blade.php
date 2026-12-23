@@ -14,11 +14,11 @@
 <div class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Kelola Dokter</h1>
-            <p class="page-subtitle">Daftar dokter yang menggunakan MediScan di Puskesmas</p>
+            <h1 class="page-title">Kelola Akun</h1>
+            <p class="page-subtitle">Daftar dokter dan apoteker yang menggunakan MediScan di Puskesmas</p>
         </div>
         <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-tambah').classList.add('open')">
-            + Tambah Dokter
+            + Tambah Akun
         </button>
     </div>
 
@@ -46,6 +46,7 @@
                 <thead>
                     <tr>
                         <th>Nama</th>
+                        <th>Peran</th>
                         <th>NIP</th>
                         <th>SIP</th>
                         <th>Unit Pelayanan</th>
@@ -58,6 +59,7 @@
                     @foreach($dokterList as $d)
                         <tr class="riwayat-row" data-search="{{ strtolower($d->nama . ' ' . $d->nip) }}">
                             <td>{{ $d->nama }}</td>
+                            <td>{{ ucfirst($d->role) }}</td>
                             <td>{{ $d->nip }}</td>
                             <td>{{ $d->sip }}</td>
                             <td>{{ $d->unit_pelayanan }}</td>
@@ -103,10 +105,17 @@
 
 <div class="modal-overlay{{ $bukaModal ? ' open' : '' }}" id="modal-tambah">
     <div class="modal-box modal-box-wide">
-        <h3>Tambah Dokter Baru</h3>
+        <h3>Tambah Akun Baru</h3>
         <form method="POST">
             @csrf
             <div class="field-grid field-grid-dua">
+                <div class="field full">
+                    <label for="role">Peran</label>
+                    <select name="role" id="role">
+                        <option value="dokter">Dokter</option>
+                        <option value="apoteker">Apoteker</option>
+                    </select>
+                </div>
                 <div class="field">
                     <label for="nama">Nama Lengkap</label>
                     <input type="text" name="nama" id="nama" value="{{ $input['nama'] }}" required>
@@ -116,7 +125,7 @@
                     <input type="text" name="nip" id="nip" value="{{ $input['nip'] }}" required>
                 </div>
                 <div class="field">
-                    <label for="sip">SIP</label>
+                    <label for="sip">SIP/SIPA</label>
                     <input type="text" name="sip" id="sip" value="{{ $input['sip'] }}" required>
                 </div>
                 <div class="field">

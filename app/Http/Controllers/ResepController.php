@@ -59,6 +59,15 @@ class ResepController extends Controller
         $jenis_kelamin = trim($input['jenis_kelamin'] ?? '');
         $diagnosis = trim($input['diagnosis'] ?? '');
         $obatInput = $input['obat'] ?? [];
+        $nik = trim($input['nik'] ?? '');
+        $no_bpjs = trim($input['no_bpjs'] ?? '');
+
+        if (!preg_match('/^\d{16}$/', $nik)) {
+            return response()->json(['success' => false, 'message' => 'NIK harus 16 digit angka.']);
+        }
+        if ($no_bpjs !== '' && !preg_match('/^\d{13}$/', $no_bpjs)) {
+            return response()->json(['success' => false, 'message' => 'No. BPJS harus 13 digit angka.']);
+        }
 
         if ($nama_pasien === '' || $umur <= 0 || $diagnosis === '' || !in_array($jenis_kelamin, ['Laki - Laki', 'Perempuan'], true)) {
             return response()->json(['success' => false, 'message' => 'Data pasien belum lengkap/valid.']);
@@ -83,6 +92,8 @@ class ResepController extends Controller
                 'kode_qr_unik' => $kode_qr_unik,
                 'no_rm' => $no_rm,
                 'nama_pasien' => $nama_pasien,
+                'nik' => $nik,
+                'no_bpjs' => $no_bpjs ?: null,
                 'umur' => $umur,
                 'jenis_kelamin' => $jenis_kelamin,
                 'diagnosis' => $diagnosis,
@@ -119,11 +130,11 @@ class ResepController extends Controller
     public function history(Request $request)
     {
         $pengguna = $request->attributes->get('pengguna') ?: Dokter::find(session('dokter_id'));
-        $adalahAdmin = $pengguna->role === 'admin';
+        $adalahApoteker = $pengguna->role === 'apoteker';
 
         $query = Resep::select('resep.*', 'dokter.nama as nama_dokter')
             ->join('dokter', 'dokter.id', '=', 'resep.dokter_id');
-        if ($adalahAdmin) {
+        if ($adalahApoteker) {
             $resepList = $query->orderBy('resep.tanggal_dibuat', 'desc')->get();
         } else {
             $resepList = $query->where('resep.dokter_id', $pengguna->id)->orderBy('resep.tanggal_dibuat', 'desc')->get();
@@ -150,7 +161,7 @@ class ResepController extends Controller
         };
 
         $dataQr = [];
-        if (!$adalahAdmin) {
+        if (!$adalahApoteker) {
             foreach ($resepList as $r) {
                 if ($isExpired($r->berlaku_sampai)) {
                     continue;
@@ -159,6 +170,8 @@ class ResepController extends Controller
                     'kode' => $r->kode_qr_unik,
                     'url' => rtrim(config('medscan.alamat_dasar'), '/') . '/lihat-resep.php?kode=' . $r->kode_qr_unik,
                     'nama_pasien' => $r->nama_pasien,
+                    'nik' => $r->nik ?: '-',
+                    'no_bpjs' => $r->no_bpjs ?: '-',
                     'umur' => $r->umur,
                     'jenis_kelamin' => $r->jenis_kelamin,
                     'diagnosis' => $r->diagnosis,
@@ -171,11 +184,11 @@ class ResepController extends Controller
             }
         }
 
-        $dokterList = $adalahAdmin
+        $dokterList = $adalahApoteker
             ? Dokter::where('role', 'dokter')->orderBy('nama')->get(['id', 'nama'])
             : collect();
 
-        return view('riwayat-resep', compact('pengguna', 'adalahAdmin', 'resepList', 'obatPerResep', 'isExpired', 'dataQr', 'dokterList'));
+        return view('riwayat-resep', compact('pengguna', 'adalahApoteker', 'resepList', 'obatPerResep', 'isExpired', 'dataQr', 'dokterList'));
     }
 
     public function export(Request $request)
@@ -225,6 +238,8 @@ class ResepController extends Controller
         $baris = $resepList->map(fn($r) => [
             'no_rm' => $r->no_rm,
             'nama_pasien' => $r->nama_pasien,
+            'nik' => $r->nik ?: '-',
+            'no_bpjs' => $r->no_bpjs ?: '-',
             'umur' => $r->umur,
             'jenis_kelamin' => $r->jenis_kelamin,
             'diagnosis' => $r->diagnosis,

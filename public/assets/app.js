@@ -36,6 +36,16 @@
         selectedList.innerHTML = "";
         selectedCount.textContent = selected.size + " Obat Terpilih";
 
+        const nik = document.getElementById("nik").value.trim();
+        const bpjs = document.getElementById("no_bpjs").value.trim();
+        if (!/^\d{16}$/.test(nik)) {
+            formError.textContent = "NIK harus 16 digit angka.";
+            return;
+        }
+        if (bpjs && !/^\d{13}$/.test(bpjs)) {
+            formError.textContent = "No. BPJS harus 13 digit angka.";
+            return;
+        }
         if (selected.size === 0) {
             selectedEmpty.style.display = "block";
             selectedList.appendChild(selectedEmpty);
@@ -119,6 +129,8 @@
         }
 
         document.getElementById("rk-nama").textContent = namaPasien;
+        document.getElementById("rk-nik").textContent = nik;
+        document.getElementById("rk-bpjs").textContent = bpjs || "-";
         document.getElementById("rk-umur").textContent = umur + " Tahun";
         document.getElementById("rk-jk").textContent = jk;
         document.getElementById("rk-diagnosis").textContent = diagnosis;
@@ -157,6 +169,8 @@
         const payload = {
             no_rm: window.NO_RM,
             nama_pasien: document.getElementById("nama_pasien").value.trim(),
+            nik: document.getElementById("nik").value.trim(),
+            no_bpjs: document.getElementById("no_bpjs").value.trim(),
             umur: document.getElementById("umur").value.trim(),
             jenis_kelamin: document.getElementById("jenis_kelamin").value,
             diagnosis: document.getElementById("diagnosis").value.trim(),
@@ -195,6 +209,8 @@
                     <p class="print-sub">Dicetak: ${new Date().toLocaleString("id-ID")}</p>
                     <table>
                         <tr><th style="width:160px;">Nama Pasien</th><td>${escapeHtml(document.getElementById("nama_pasien").value)}</td></tr>
+                        <tr><th>NIK</th><td>${escapeHtml(document.getElementById("nik").value)}</td></tr>
+                        <tr><th>No. BPJS</th><td>${escapeHtml(document.getElementById("no_bpjs").value || "-")}</td></tr>
                         <tr><th>Umur</th><td>${escapeHtml(document.getElementById("umur").value)} Tahun</td></tr>
                         <tr><th>Jenis Kelamin</th><td>${escapeHtml(document.getElementById("jenis_kelamin").value)}</td></tr>
                         <tr><th>Diagnosis</th><td>${escapeHtml(document.getElementById("diagnosis").value)}</td></tr>
