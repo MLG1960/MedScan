@@ -59,7 +59,7 @@
                     <textarea name="cara_penyimpanan" id="cara_penyimpanan" required>{{ $obat->cara_penyimpanan }}</textarea>
                 </div>
                 <div class="field full">
-                    <label for="foto">Ganti Foto Kemasan (opsional)</label>
+                    <label for="foto">Ganti Kemasan Obat (opsional)</label>
                     <input type="file" name="foto" id="foto" accept="image/*">
                 </div>
             </div>

@@ -30,7 +30,7 @@
             <p class="page-subtitle">
                 Gunakan file berformat .xlsx dengan data di sheet pertama dan judul kolom di baris pertama
                 (Nama Obat, Bentuk Sediaan, Kategori/Kegunaan, Indikasi, Kontraindikasi, Efek Samping, Cara Penyimpanan).
-                Kolom Gambar Obat boleh diisi: sisipkan gambar di dalam baris obatnya (JPG, PNG, atau WEBP). Kolom lain akan diabaikan.
+                Kolom Kemasan Obat boleh diisi: sisipkan gambar di dalam baris obatnya (JPG, PNG, atau WEBP). Kolom lain akan diabaikan.
             </p>
             <p><a href="{{ asset('assets/template-data-obat.xlsx') }}" download>Unduh template Excel</a></p>
 
@@ -87,7 +87,7 @@
                         @foreach($pratinjau['beda'] as $item)
                             <tr>
                                 <td>{{ $item['data']['nama'] }}</td>
-                                <td>{{ implode(', ', array_map(fn($f) => LABEL_KOLOM[$f] ?? 'Gambar Obat', $item['kolom'])) }}</td>
+                                <td>{{ implode(', ', array_map(fn($f) => LABEL_KOLOM[$f] ?? 'Kemasan Obat', $item['kolom'])) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

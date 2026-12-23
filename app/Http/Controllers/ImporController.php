@@ -42,7 +42,7 @@ class ImporController extends Controller
                                 $error = 'Kolom berikut tidak ditemukan di baris pertama file: ' . implode(', ', $kolomHilang) . '.';
                             } else {
                                 $judul = array_map(fn($isi) => mb_strtolower(rapikanTeks((string)$isi)), $semuaBaris[0]);
-                                $kolomGambar = array_search('gambar obat', $judul, true);
+                                $kolomGambar = array_search('kemasan obat', $judul, true) ?: array_search('gambar obat', $judul, true);
                                 $gambar = $kolomGambar === false ? [] : ambilGambar($sheet, $kolomGambar);
                                 $hasil = analisisBaris($semuaBaris, $peta, $this->muatObatDatabase(), $gambar);
                                 $totalBaris = count($hasil['baru']) + count($hasil['beda']) + $hasil['jumlah_sama'] + count($hasil['error']);

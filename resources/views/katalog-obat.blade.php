@@ -132,7 +132,7 @@
                     <textarea name="cara_penyimpanan" id="cara_penyimpanan" required></textarea>
                 </div>
                 <div class="field full">
-                    <label for="foto">Foto Kemasan (opsional)</label>
+                    <label for="foto">Kemasan Obat (opsional)</label>
                     <input type="file" name="foto" id="foto" accept="image/*">
                 </div>
             </div>
